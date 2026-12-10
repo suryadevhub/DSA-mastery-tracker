@@ -1,0 +1,838 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Mastery Tracker</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Inter, Arial, sans-serif;
+    background: #f5f6fa;
+    color: #202124;
+    padding: 30px 16px;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+    background: white;
+    padding: 28px;
+    border-radius: 16px;
+    border: 1px solid #e5e7eb;
+}
+
+h1 {
+    font-size: 25px;
+    margin-bottom: 20px;
+}
+
+.progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.percentage {
+    color: #16a34a;
+    font-size: 36px;
+    font-weight: bold;
+}
+
+.progress-bar {
+    height: 9px;
+    background: #e5e7eb;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 12px 0;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #16a34a;
+    transition: width .3s;
+}
+
+.small-text {
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 22px 0;
+}
+
+.stat-card {
+    padding: 16px;
+    background: #f3f4f6;
+    border-radius: 10px;
+}
+
+.stat-card h3 {
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.stat-number {
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.section {
+    border-top: 1px solid #e5e7eb;
+    padding: 17px 0;
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.section-header h3 {
+    font-size: 15px;
+}
+
+.section-info {
+    font-size: 12px;
+    color: #6b7280;
+    margin-top: 5px;
+}
+
+.badge {
+    background: #f3f4f6;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.badge.complete {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.arrow {
+    font-size: 17px;
+    color: #6b7280;
+    transition: transform .2s;
+}
+
+.section.open .arrow {
+    transform: rotate(180deg);
+}
+
+.section-content {
+    display: none;
+    padding-top: 15px;
+}
+
+.section.open .section-content {
+    display: block;
+}
+
+.item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 2px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.item input {
+    width: 17px;
+    height: 17px;
+    accent-color: #16a34a;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.item.done span {
+    text-decoration: line-through;
+    color: #9ca3af;
+}
+
+.section-progress {
+    height: 5px;
+    background: #e5e7eb;
+    border-radius: 10px;
+    margin-top: 12px;
+    overflow: hidden;
+}
+
+.section-progress-fill {
+    height: 100%;
+    background: #16a34a;
+    width: 0%;
+}
+
+.section-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+}
+
+button {
+    border: 1px solid #d1d5db;
+    background: white;
+    padding: 8px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+button:hover {
+    background: #f3f4f6;
+}
+
+button.danger {
+    color: #dc2626;
+    border-color: #fecaca;
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+.control-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+@media(max-width: 500px) {
+    .container {
+        padding: 18px;
+    }
+
+    h1 {
+        font-size: 21px;
+    }
+
+    .stats {
+        gap: 8px;
+    }
+
+    .controls {
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>DSA Mastery Tracker</h1>
+
+    <div class="progress-header">
+        <div>
+            <div class="percentage" id="percentage">0%</div>
+            <div class="small-text" id="totalProgress">
+                0 / 0 patterns completed
+            </div>
+        </div>
+        <span class="badge complete">Fresh start</span>
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress-fill" id="overallBar"></div>
+    </div>
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <h3>Linear</h3>
+            <div class="stat-number" id="linearCount">0/0</div>
+            <div class="small-text">
+                Arrays, strings, lists, etc.
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <h3>Non-linear</h3>
+            <div class="stat-number" id="nonlinearCount">0/0</div>
+            <div class="small-text">
+                Trees, graphs, heaps, tries
+            </div>
+        </div>
+
+    </div>
+
+    <div id="checklist"></div>
+
+    <div class="controls">
+        <div class="control-group">
+            <button onclick="expandAll()">Expand all</button>
+            <button onclick="collapseAll()">Collapse all</button>
+        </div>
+
+        <button class="danger" onclick="resetProgress()">
+            Reset progress
+        </button>
+    </div>
+
+</div>
+
+<script>
+
+const groups = [
+
+{
+name: "1. Arrays",
+type: "Linear",
+items: [
+"Array traversal",
+"Two Pointers",
+"Sliding Window – Fixed Size",
+"Sliding Window – Variable Size",
+"Sliding Window – Frequency Map",
+"Sliding Window – Monotonic Deque",
+"Prefix Sum",
+"Suffix Sum",
+"Difference Array",
+"Kadane's Algorithm",
+"Hashing with Arrays",
+"Cyclic Sort",
+"Dutch National Flag",
+"Subarray and Subsequence Patterns",
+"Matrix and 2D Array Traversal",
+"Spiral Matrix",
+"Binary Search on Arrays",
+"Sorting and Custom Comparators"
+]},
+
+{
+name: "2. Strings",
+type: "Linear",
+items: [
+"String Traversal",
+"Two Pointers on Strings",
+"Sliding Window on Strings",
+"Frequency Counting",
+"Anagram Patterns",
+"Palindrome Patterns",
+"String Matching",
+"KMP Algorithm",
+"Z Algorithm",
+"Rabin-Karp",
+"Manacher's Algorithm (Advanced)"
+]},
+
+{
+name: "3. Linked Lists",
+type: "Linear",
+items: [
+"Singly Linked List",
+"Doubly Linked List",
+"Circular Linked List",
+"Fast and Slow Pointers",
+"Linked List Reversal",
+"Reverse in K Groups",
+"Dummy Node Pattern",
+"Merge Two Sorted Lists",
+"Cycle Detection",
+"Intersection of Linked Lists",
+"In-place Rearrangement",
+"Copy List with Random Pointer"
+]},
+
+{
+name: "4. Stack",
+type: "Linear",
+items: [
+"Stack Implementation",
+"Parentheses Matching",
+"Monotonic Increasing Stack",
+"Monotonic Decreasing Stack",
+"Next Greater Element",
+"Next Smaller Element",
+"Previous Greater / Smaller Element",
+"Expression Evaluation",
+"Infix, Prefix and Postfix",
+"Min Stack",
+"Largest Rectangle in Histogram",
+"Stock Span"
+]},
+
+{
+name: "5. Queue and Deque",
+type: "Linear",
+items: [
+"Queue Implementation",
+"Circular Queue",
+"Deque",
+"Queue Using Stacks",
+"Stack Using Queues",
+"BFS with Queue",
+"Monotonic Deque",
+"Sliding Window Maximum / Minimum",
+"Multi-source BFS"
+]},
+
+{
+name: "6. Hash Table",
+type: "Linear / Associative",
+items: [
+"HashMap",
+"HashSet",
+"Frequency Map",
+"Counting and Grouping",
+"Two Sum Pattern",
+"Prefix Sum + HashMap",
+"Subarray Sum Equals K",
+"Longest Consecutive Sequence",
+"Collision Handling Concepts"
+]},
+
+{
+name: "7. Trees and Binary Trees",
+type: "Non-linear",
+items: [
+"Tree Fundamentals",
+"Preorder Traversal",
+"Inorder Traversal",
+"Postorder Traversal",
+"Level Order Traversal (BFS)",
+"Iterative Tree Traversals",
+"Tree Height and Depth",
+"Diameter of Binary Tree",
+"Balanced Binary Tree",
+"Path Sum",
+"Lowest Common Ancestor",
+"Tree Construction",
+"Boundary Traversal",
+"Vertical Order Traversal",
+"Views of Binary Tree",
+"Serialize and Deserialize",
+"Maximum Path Sum"
+]},
+
+{
+name: "8. Binary Search Trees",
+type: "Non-linear",
+items: [
+"BST Search",
+"BST Insertion",
+"BST Deletion",
+"Validate BST",
+"Kth Smallest / Largest",
+"Predecessor and Successor",
+"LCA in BST",
+"Recover BST",
+"Balanced BST Concepts"
+]},
+
+{
+name: "9. Heap and Priority Queue",
+type: "Non-linear",
+items: [
+"Min Heap",
+"Max Heap",
+"Heapify",
+"Heap Sort",
+"Top K Elements",
+"Kth Largest / Smallest",
+"K-Way Merge",
+"Two Heaps Pattern",
+"Median from Data Stream",
+"Heap-Based Scheduling"
+]},
+
+{
+name: "10. Graphs",
+type: "Non-linear",
+items: [
+"Graph Representation",
+"BFS",
+"DFS",
+"Connected Components",
+"Cycle Detection – Undirected",
+"Cycle Detection – Directed",
+"Bipartite Graph",
+"Topological Sort – DFS",
+"Kahn's Algorithm",
+"Grid BFS / DFS",
+"Multi-source BFS",
+"Shortest Path – BFS",
+"Dijkstra's Algorithm",
+"Bellman-Ford",
+"Floyd-Warshall",
+"Disjoint Set Union (DSU)",
+"Kruskal's Algorithm",
+"Prim's Algorithm",
+"Strongly Connected Components",
+"0-1 BFS",
+"Bridges and Articulation Points",
+"Network Flow (Advanced)"
+]},
+
+{
+name: "11. Trie",
+type: "Non-linear",
+items: [
+"Trie Implementation",
+"Insert and Search",
+"Prefix Search",
+"Word Dictionary",
+"Word Search II",
+"Bitwise Trie",
+"Maximum XOR"
+]},
+
+{
+name: "12. General Algorithmic Techniques",
+type: "Cross-cutting",
+items: [
+"Binary Search on Answer",
+"Recursion",
+"Backtracking",
+"Subsets and Subsequences",
+"Permutations and Combinations",
+"Greedy Algorithms",
+"Interval Scheduling",
+"Dynamic Programming – 1D",
+"Dynamic Programming – 2D",
+"Knapsack DP",
+"LIS and LCS",
+"String DP",
+"Grid DP",
+"Partition DP",
+"Tree DP",
+"Bitmask DP",
+"Digit DP",
+"Bit Manipulation",
+"GCD and LCM",
+"Sieve of Eratosthenes",
+"Modular Arithmetic",
+"Fast Exponentiation"
+]},
+
+{
+name: "13. Advanced Data Structures",
+type: "Advanced",
+items: [
+"Segment Tree",
+"Lazy Propagation",
+"Fenwick Tree / BIT",
+"Sparse Table",
+"Ordered Set",
+"Binary Lifting",
+"Euler Tour",
+"LRU Cache",
+"LFU Cache",
+"Advanced Range Queries"
+]}
+
+];
+
+// Progress storage
+let completed = JSON.parse(
+    localStorage.getItem("dsaCompleted") || "[]"
+);
+
+let expanded = JSON.parse(
+    localStorage.getItem("dsaExpanded") ||
+    JSON.stringify([
+        "1. Arrays",
+        "2. Strings"
+    ])
+);
+
+const checklist = document.getElementById("checklist");
+
+// Render all categories
+function renderChecklist() {
+
+    checklist.innerHTML = "";
+
+    groups.forEach((group, index) => {
+
+        const doneCount = group.items.filter(
+            item => completed.includes(item)
+        ).length;
+
+        const percent = Math.round(
+            doneCount / group.items.length * 100
+        );
+
+        const section = document.createElement("div");
+
+        section.className =
+            "section" +
+            (expanded.includes(group.name) ? " open" : "");
+
+        section.id = "section-" + index;
+
+        const header = document.createElement("div");
+        header.className = "section-header";
+
+        const info = document.createElement("div");
+
+        const heading = document.createElement("h3");
+        heading.textContent = group.name;
+
+        const description = document.createElement("div");
+        description.className = "section-info";
+        description.textContent =
+            group.type + " · " +
+            doneCount + "/" + group.items.length +
+            " completed";
+
+        info.append(heading, description);
+
+        const badge = document.createElement("span");
+        badge.className =
+            "badge" + (percent === 100 ? " complete" : "");
+        badge.textContent = percent + "%";
+
+        const arrow = document.createElement("span");
+        arrow.className = "arrow";
+        arrow.textContent = "⌄";
+
+        header.append(info, badge, arrow);
+
+        header.onclick = () => {
+            toggleSection(group.name);
+        };
+
+        const content = document.createElement("div");
+        content.className = "section-content";
+
+        group.items.forEach(item => {
+
+            const label = document.createElement("label");
+
+            label.className =
+                "item" +
+                (completed.includes(item) ? " done" : "");
+
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.checked = completed.includes(item);
+
+            checkbox.onchange = () => {
+
+                if (checkbox.checked) {
+                    if (!completed.includes(item)) {
+                        completed.push(item);
+                    }
+                } else {
+                    completed = completed.filter(
+                        x => x !== item
+                    );
+                }
+
+                saveProgress();
+                renderChecklist();
+                updateProgress();
+            };
+
+            const span = document.createElement("span");
+            span.textContent = item;
+
+            label.append(checkbox, span);
+            content.appendChild(label);
+
+        });
+
+        const progress = document.createElement("div");
+        progress.className = "section-progress";
+
+        const fill = document.createElement("div");
+        fill.className = "section-progress-fill";
+        fill.style.width = percent + "%";
+
+        progress.appendChild(fill);
+        content.appendChild(progress);
+
+        const actions = document.createElement("div");
+        actions.className = "section-actions";
+
+        const markButton = document.createElement("button");
+        markButton.textContent = "Mark section complete";
+
+        markButton.onclick = () => {
+
+            group.items.forEach(item => {
+                if (!completed.includes(item)) {
+                    completed.push(item);
+                }
+            });
+
+            saveProgress();
+            renderChecklist();
+            updateProgress();
+
+        };
+
+        actions.appendChild(markButton);
+        content.appendChild(actions);
+
+        section.append(header, content);
+        checklist.appendChild(section);
+
+    });
+
+}
+
+// Toggle one section
+function toggleSection(name) {
+
+    if (expanded.includes(name)) {
+        expanded = expanded.filter(x => x !== name);
+    } else {
+        expanded.push(name);
+    }
+
+    localStorage.setItem(
+        "dsaExpanded",
+        JSON.stringify(expanded)
+    );
+
+    renderChecklist();
+
+}
+
+// Expand all sections
+function expandAll() {
+
+    expanded = groups.map(g => g.name);
+
+    localStorage.setItem(
+        "dsaExpanded",
+        JSON.stringify(expanded)
+    );
+
+    renderChecklist();
+
+}
+
+// Collapse all sections
+function collapseAll() {
+
+    expanded = [];
+
+    localStorage.setItem(
+        "dsaExpanded",
+        JSON.stringify(expanded)
+    );
+
+    renderChecklist();
+
+}
+
+// Save progress
+function saveProgress() {
+
+    localStorage.setItem(
+        "dsaCompleted",
+        JSON.stringify(completed)
+    );
+
+}
+
+// Update overall statistics
+function updateProgress() {
+
+    const total = groups.reduce(
+        (sum, group) => sum + group.items.length, 0
+    );
+
+    const done = completed.length;
+
+    const percent = Math.round(done / total * 100);
+
+    document.getElementById("percentage")
+        .textContent = percent + "%";
+
+    document.getElementById("totalProgress")
+        .textContent = done + " / " + total +
+        " patterns completed";
+
+    document.getElementById("overallBar")
+        .style.width = percent + "%";
+
+    let linearTotal = 0;
+    let linearDone = 0;
+
+    let nonlinearTotal = 0;
+    let nonlinearDone = 0;
+
+    groups.forEach(group => {
+
+        const count = group.items.length;
+
+        const completedCount = group.items.filter(
+            item => completed.includes(item)
+        ).length;
+
+        if (
+            group.type === "Linear" ||
+            group.type === "Linear / Associative"
+        ) {
+            linearTotal += count;
+            linearDone += completedCount;
+        }
+
+        if (group.type === "Non-linear") {
+            nonlinearTotal += count;
+            nonlinearDone += completedCount;
+        }
+
+    });
+
+    document.getElementById("linearCount")
+        .textContent = linearDone + "/" + linearTotal;
+
+    document.getElementById("nonlinearCount")
+        .textContent = nonlinearDone + "/" + nonlinearTotal;
+
+}
+
+// Reset all progress
+function resetProgress() {
+
+    const confirmReset = confirm(
+        "Are you sure you want to reset all DSA progress?"
+    );
+
+    if (!confirmReset) return;
+
+    completed = [];
+
+    localStorage.removeItem("dsaCompleted");
+
+    saveProgress();
+    renderChecklist();
+    updateProgress();
+
+}
+
+// Initial load
+renderChecklist();
+updateProgress();
+
+</script>
+
+</body>
+</html>
